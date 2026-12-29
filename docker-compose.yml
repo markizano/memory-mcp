@@ -1,0 +1,45 @@
+services:
+  rememberall:
+    build:
+      context: .
+      args:
+        VERSION: ${VERSION:-0.0.0}
+    image: rememberall:${VERSION:-latest}
+    restart: unless-stopped
+    # Must own the data directory. Set these to the output of `id -u` and `id -g`.
+    user: ${REMEMBERALL_UID:-1000}:${REMEMBERALL_GID:-1000}
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      # Only this host by default. To let Bifrost's container connect, set REMEMBERALL_BIND to the
+      # address of the docker0 bridge.
+      - ${REMEMBERALL_BIND:-127.0.0.1}:8765:8765
+    extra_hosts:
+      # Linux doesn't define this name on its own. The example config uses it to reach Ollama.
+      - host.docker.internal:host-gateway
+    volumes:
+      # A bind mount instead of a named volume, so you choose the disk.
+      - type: bind
+        source: ${REMEMBERALL_DATA:-./data}
+        target: /var/lib/rememberall
+        bind:
+          create_host_path: false
+      # Without create_host_path: false, a missing file becomes an empty directory.
+      - type: bind
+        source: ${REMEMBERALL_CONFIG:-./config.yml}
+        target: /etc/rememberall/config.yml
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    # Uncomment to send the logs to the host's syslog instead of Docker's own log files.
+    # logging:
+    #   driver: syslog
+    #   options:
+    #     tag: rememberall

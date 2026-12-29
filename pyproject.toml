@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=84", "wheel", "setuptools-scm>=10"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rememberall"
+dynamic = ["version"]
+requires-python = ">=3.12"
+dependencies = [
+  "fastmcp>=4.2,<5",
+  "kizano>=1.3",
+  "numpy>=2.3",
+  "pydantic>=2.12",
+  "PyYAML>=6.0.4",
+  "requests>=2.34",
+]
+authors = [
+  {name = "Markizano Draconus", email = "markizano@markizano.net"},
+]
+maintainers = [
+  {name = "Markizano Draconus", email = "markizano@markizano.net"},
+]
+description = "Self-hosted MCP server for an assistant's long-term memory."
+readme = "README.md"
+
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+]
+
+[project.urls]
+Homepage = "https://markizano.net"
+Repository = "https://github.com/markizano/memory-mcp"
+"Bug Tracker" = "https://github.com/markizano/memory-mcp/issues"
+
+[project.scripts]
+rememberall = "rememberall.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=9.2",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools_scm]
+tag_regex = "^v(?P<version>.+)$"
+version_scheme = "no-guess-dev"
+local_scheme = "node-and-date"
+version_file = "lib/rememberall/_version.py"
+version_file_template = "__version__ = \"{version}\"\n"
+
+[tool.setuptools.package-dir]
+rememberall = "lib/rememberall"
+
+[tool.setuptools.packages.find]
+where = ["lib"]

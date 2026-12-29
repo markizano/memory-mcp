@@ -1,0 +1,28 @@
+build
+dist
+.venv/
+.pytest_cache/
+
+*.egg/
+*.egg-info/
+
+__pycache__/
+*.pyc
+*.log
+
+.cache/
+.idea/
+.env
+
+# Holds the bearer token.
+/config.yml
+
+# Holds the memories. Never commit them.
+/data/*
+!/data/.gitkeep
+*.db
+*.db-shm
+*.db-wal
+
+# Results of the build
+lib/rememberall/_version.py

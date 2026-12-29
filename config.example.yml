@@ -1,0 +1,25 @@
+# Copy this file to config.yml, which Git ignores, and set the token.
+
+server:
+  # Every client sends this token and can read and change every memory. Create one with:
+  #   openssl rand -hex 32
+  token: CHANGE-ME
+
+ollama:
+  # From inside the container, this is the Docker host. Ollama must listen on an address that the
+  # container can reach, not only on 127.0.0.1.
+  url: http://host.docker.internal:11434
+  model: nomic-embed-text:v1.5
+  # If you change the model, change the prefixes to the ones its model card gives. For
+  # mxbai-embed-large, use:
+  #   query_prefix: 'Represent this sentence for searching relevant passages: '
+  #   document_prefix: ''
+  query_prefix: 'search_query: '
+  document_prefix: 'search_document: '
+  timeout_seconds: 30
+
+search:
+  # Drop semantic matches below this cosine similarity. See "Tune the search" in README.md.
+  min_similarity: 0.55
+  # Treat a new memory this close to an existing fact as a possible duplicate.
+  duplicate_similarity: 0.85
