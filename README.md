@@ -237,3 +237,4 @@ local HTTP. The code is in `lib/rememberall/`, one topic per module:
 | `auth.py`       | Bearer token check                                  |
 | `importer.py`   | Import from the claude-memory mirror                |
 | `cli.py`        | The `rememberall` command                           |
+| `healthcheck.py` | Docker health check                                |

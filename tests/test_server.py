@@ -12,7 +12,7 @@ import uvicorn
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
 
-from rememberall import AppConfig, MemoryService, build_server
+from rememberall import AppConfig, MemoryService, build_server, healthcheck
 from tests.conftest import TOKEN
 
 type Steps = Callable[[Client], Awaitable[None]]
@@ -60,6 +60,19 @@ def test_requests_without_the_right_token_are_refused(url: str) -> None:
             f'{url}/mcp', json=body, headers={**accept, **headers}, timeout=5,
         ).status_code == 401
     assert requests.get(f'{url}/health', timeout=5).json() == {'status': 'ok'}
+
+
+def test_the_health_check_follows_the_configured_address(
+    url: str, config: AppConfig, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # The default host is 0.0.0.0, which is an address to listen on and not one to connect to.
+    config.server.port = int(url.rpartition(':')[2])
+    monkeypatch.setattr(healthcheck, 'load_config', lambda: config)
+    assert healthcheck.main() == 0
+    with socket.socket() as unused:
+        unused.bind(('127.0.0.1', 0))
+        config.server.port = unused.getsockname()[1]
+        assert healthcheck.main() == 1
 
 
 def test_a_client_can_run_the_whole_flow(url: str) -> None:

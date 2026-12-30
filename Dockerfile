@@ -34,7 +34,7 @@ ENV PATH=/app/.venv/bin:$PATH PYTHONUNBUFFERED=1
 USER rememberall
 EXPOSE 8765
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
-  CMD ["python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8765/health', timeout=3)"]
+  CMD ["python", "-m", "rememberall.healthcheck"]
 
 ENTRYPOINT ["rememberall"]
 CMD ["serve"]
