@@ -77,6 +77,20 @@ def test_import_reads_tags_headings_and_nested_bullets(
     ]
 
 
+def test_quoting_the_frontmatter_changes_nothing(
+    service: MemoryService, mirror: Mirror,
+) -> None:
+    importer: MirrorImporter = MirrorImporter(service.store)
+    importer.run(mirror.root)
+    before: Memory = service.get_memory('robin')
+    quoted: str = ROBIN.replace(
+        'description: Robin: a friend in Oslo', 'description: "Robin: a friend in Oslo"',
+    ).replace('name: robin', 'name: "robin"')
+    mirror.sync('people/robin.md', quoted, '2026-02-01T00:00:00+00:00')
+    assert importer.run(mirror.root).unchanged == 1
+    assert service.get_memory('robin') == before
+
+
 def test_each_fact_gets_the_date_its_own_line_appeared(
     service: MemoryService, mirror: Mirror,
 ) -> None:

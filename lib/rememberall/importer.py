@@ -58,24 +58,39 @@ class ImportReport:
     missing: list[str] = field(default_factory=list)
 
 
+def parse_header(path: str, text: str) -> JsonObject:
+    '''
+    Read the frontmatter. Older commits of the mirror hold unquoted descriptions, and YAML rejects
+    those that contain ": ", so fall back to reading each line on its own.
+    '''
+    try:
+        header: object = yaml.safe_load(text)
+        if isinstance(header, dict):
+            return header
+    except yaml.YAMLError:
+        pass
+    values: JsonObject = {}
+    for line in text.splitlines():
+        key, _, value = line.partition(':')
+        values[key.strip()] = value.strip()
+    try:
+        values['aliases'] = yaml.safe_load(values.get('aliases', ''))
+    except yaml.YAMLError:
+        values['aliases'] = None
+    if not isinstance(values['aliases'], list):
+        log.warning('%s: ignored aliases that are not a list', path)
+        values['aliases'] = []
+    return values
+
+
 def parse_file(path: str, content: str) -> MirrorFile:
     parts: list[str] = content.split('---\n', 2)
     if len(parts) != 3 or parts[0]:
         raise InvalidRequestError(f'{path} has no frontmatter.')
 
-    # Not parsed as YAML: descriptions hold unquoted ": ", which YAML rejects.
-    header: dict[str, str] = {}
-    for line in parts[1].splitlines():
-        key, _, value = line.partition(':')
-        header[key.strip()] = value.strip()
-    name: str = header.get('name') or Path(path).stem
-    try:
-        aliases: list[str] = [
-            str(alias) for alias in yaml.safe_load(header.get('aliases', '')) or []
-        ]
-    except yaml.YAMLError:
-        log.warning('%s: ignored aliases that are not a list', path)
-        aliases = []
+    header: JsonObject = parse_header(path, parts[1])
+    name: str = str(header.get('name') or Path(path).stem)
+    aliases: list[str] = [str(alias) for alias in header.get('aliases') or []]
 
     lines: list[MirrorLine] = []
     heading: str = ''
@@ -105,7 +120,8 @@ def parse_file(path: str, content: str) -> MirrorFile:
     # "people/x.md" and "areas/x.md" share their folder as a topic. A file under "topics/" is one.
     folder: str = Path(path).parent.name
     return MirrorFile(
-        path=path, name=name, description=header.get('description') or name, aliases=aliases,
+        path=path, name=name, description=str(header.get('description') or name),
+        aliases=aliases,
         topics=[folder if folder and folder != 'topics' else name], lines=lines,
     )
 
