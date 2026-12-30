@@ -5,7 +5,6 @@ Changes overwrite in place. The `history` table keeps what each change replaced,
 returns it unless the caller asks for history.
 '''
 import json
-import logging
 import re
 import sqlite3
 import uuid
@@ -13,6 +12,8 @@ from collections.abc import Iterable, Iterator
 from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
+
+from kizano import getLogger
 
 from rememberall.errors import ConflictError, InvalidRequestError, NotFoundError
 from rememberall.types import (
@@ -31,7 +32,7 @@ from rememberall.types import (
     TopicSummary,
 )
 
-log: logging.Logger = logging.getLogger(__name__)
+log = getLogger(__name__)
 
 SCHEMA_VERSION: int = 1
 

@@ -1,3 +1,5 @@
+import os
+import subprocess
 import sys
 from collections.abc import Iterator
 from pathlib import Path
@@ -6,7 +8,6 @@ import pytest
 from kizano import Config
 
 from rememberall import AppConfig, ConfigError, load_config
-from rememberall.cli import main
 from tests.conftest import TOKEN
 
 EXAMPLE: Path = Path(__file__).resolve().parent.parent / 'config.example.yml'
@@ -46,12 +47,16 @@ def test_the_example_config_is_valid_once_the_token_is_set(config_file: Path) ->
     (f'server:\n  token: {TOKEN}\nsearch:\n  min_similarity: 7\n', 'search.min_similarity'),
 ])
 def test_the_command_stops_on_a_bad_config_without_showing_values(
-    content: str, problem: str, config_file: Path, monkeypatch: pytest.MonkeyPatch,
-    capfd: pytest.CaptureFixture[str],
+    content: str, problem: str, tmp_path: Path,
 ) -> None:
-    config_file.write_text(content)
-    monkeypatch.setattr(sys, 'argv', ['rememberall', 'serve'])
-    assert main() == 1
-    error: str = capfd.readouterr().err
-    assert problem in error
-    assert 'short-secret' not in error and TOKEN not in error
+    folder: Path = tmp_path / '.config/rememberall'
+    folder.mkdir(parents=True)
+    (folder / 'config.yml').write_text(content)
+    # A real process, because loggers take hold of stderr at import, before pytest can capture it.
+    result: subprocess.CompletedProcess[str] = subprocess.run(
+        [sys.executable, '-m', 'rememberall.cli', 'serve'],
+        env={**os.environ, 'HOME': str(tmp_path)}, capture_output=True, text=True, timeout=30,
+    )
+    assert result.returncode == 1
+    assert problem in result.stderr
+    assert 'short-secret' not in result.stderr and TOKEN not in result.stderr

@@ -5,7 +5,6 @@ Running it again brings the database up to date with the mirror: new lines becom
 whose line is gone are removed. Facts from any other source stay.
 '''
 import json
-import logging
 import re
 import subprocess
 from dataclasses import dataclass, field
@@ -13,12 +12,13 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import yaml
+from kizano import getLogger
 
 from rememberall.errors import InvalidRequestError
 from rememberall.store import MemoryStore
 from rememberall.types import DatedFact, Fact, FactBasis, FactInput, JsonObject, Memory
 
-log: logging.Logger = logging.getLogger(__name__)
+log = getLogger(__name__)
 
 MANIFEST: str = '.sync/manifest.json'
 SOURCE_PREFIX: str = 'claude-memory:'

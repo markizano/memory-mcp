@@ -2,15 +2,15 @@
 Check that the server on this machine answers. Docker runs this as
 `python -m rememberall.healthcheck`, and exit code 1 marks the container unhealthy.
 '''
-import logging
 import sys
 
 import requests
+from kizano import getLogger
 
 from rememberall.config import ServerConfig, load_config
 from rememberall.errors import ConfigError
 
-log: logging.Logger = logging.getLogger(__name__)
+log = getLogger(__name__)
 
 # Shorter than the HEALTHCHECK timeout in the Dockerfile, so a hang is logged here before Docker
 # kills the check.

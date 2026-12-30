@@ -5,12 +5,12 @@ The docstrings and parameter descriptions here are part of the interface. The mo
 decide which tool to call, so they say when to use a tool and not only what it does.
 '''
 import functools
-import logging
 from collections.abc import Callable
 from typing import Annotated
 
 from fastmcp import FastMCP
 from fastmcp.exceptions import ToolError
+from kizano import getLogger
 from pydantic import AwareDatetime, Field
 from starlette.requests import Request
 from starlette.responses import JSONResponse
@@ -32,7 +32,7 @@ from rememberall.types import (
     WriteResult,
 )
 
-log: logging.Logger = logging.getLogger(__name__)
+log = getLogger(__name__)
 
 INSTRUCTIONS: str = '''
 Long-term memory about the person you work with. Each memory is a named subject that holds dated

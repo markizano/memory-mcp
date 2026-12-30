@@ -5,9 +5,9 @@ Keywords catch exact names and numbers. Embeddings catch a fact that says "husba
 says "spouse". When Ollama is down, keyword results still come back, with a notice.
 '''
 import hashlib
-import logging
 
 import numpy as np
+from kizano import getLogger
 
 from rememberall.config import SearchConfig
 from rememberall.embeddings import Embedder, Vector
@@ -15,7 +15,7 @@ from rememberall.errors import EmbeddingError, InvalidRequestError
 from rememberall.store import MemoryStore, clean_topics
 from rememberall.types import FactHit, Memory, SearchDetail, SearchMode, SearchResult
 
-log: logging.Logger = logging.getLogger(__name__)
+log = getLogger(__name__)
 
 # How many facts each ranking contributes before merging.
 CANDIDATES: int = 50

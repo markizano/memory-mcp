@@ -4,16 +4,16 @@ Turn text into vectors with a local Ollama embedding model.
 This uses an embedding model rather than a chat model: it's fast enough to run on every search,
 gives the same vector for the same text, and can't invent a result.
 '''
-import logging
 from typing import Protocol
 
 import numpy as np
 import requests
+from kizano import getLogger
 
 from rememberall.config import OllamaConfig
 from rememberall.errors import EmbeddingError
 
-log: logging.Logger = logging.getLogger(__name__)
+log = getLogger(__name__)
 
 type Vector = np.ndarray
 

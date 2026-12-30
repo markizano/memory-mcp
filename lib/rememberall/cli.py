@@ -1,11 +1,9 @@
 '''The `rememberall` command.'''
 import argparse
-import logging
-import os
 import sys
 from pathlib import Path
 
-import kizano
+from kizano import getLogger
 
 from rememberall.config import AppConfig, load_config
 from rememberall.errors import EmbeddingError, RememberAllError
@@ -13,6 +11,8 @@ from rememberall.importer import ImportReport, MirrorImporter
 from rememberall.server import run_server
 from rememberall.service import MemoryService
 from rememberall.types import SearchResult
+
+log = getLogger(__name__)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -34,12 +34,6 @@ def build_parser() -> argparse.ArgumentParser:
     commands.add_parser('reindex', help='embed facts whose vector is missing or out of date')
     commands.add_parser('misses', help='list the searches that found nothing')
     return parser
-
-
-def setup_logging() -> logging.Logger:
-    # Without a syslog socket, kizano falls back to UDP on localhost. Nothing listens there in a
-    # container, so log only to stderr and let Docker collect it.
-    return kizano.getLogger('rememberall', use_syslog=os.path.exists('/dev/log'))
 
 
 def run_import(service: MemoryService, directory: Path) -> None:
@@ -66,7 +60,6 @@ def run_search(service: MemoryService, query: str, topics: list[str], limit: int
 
 def main() -> int:
     args: argparse.Namespace = build_parser().parse_args()
-    log: logging.Logger = setup_logging()
     try:
         config: AppConfig = load_config()
         service: MemoryService = MemoryService.from_config(config)
